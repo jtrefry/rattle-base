@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MIT
+
+//! Secret random bytes.
+
+use std::fs::File;
+use std::io::{self, Read};
+
+/// `N` random bytes from the operating system, fit for keys and tokens.
+pub fn random_bytes<const N: usize>() -> io::Result<[u8; N]> {
+    let mut bytes = [0u8; N];
+    File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_two_are_alike() {
+        let (first, second) = (random_bytes::<32>().unwrap(), random_bytes::<32>().unwrap());
+        assert_ne!(first, second);
+        assert_ne!(first, [0u8; 32]);
+    }
+}

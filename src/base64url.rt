@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+
+//! Base64 that is safe in a link and in a cookie, with no `=` (RFC 4648).
+
+use crate::sixes::Alphabet;
+
+const BASE64URL: Alphabet = Alphabet {
+    letters: b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
+    padded: false,
+};
+
+/// `bytes` as base64url.
+pub fn encode(bytes: &[u8]) -> String {
+    BASE64URL.encode(bytes)
+}
+
+/// The bytes that `text` stands for. `None` for anything that [`encode`]
+/// would not have written: `=`, other characters, or bits left over that are
+/// not zero.
+pub fn decode(text: &str) -> Option<Vec<u8>> {
+    BASE64URL.decode(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn base64url_has_one_spelling() {
+        for (plain, text) in [
+            ("", ""), ("f", "Zg"), ("fo", "Zm8"), ("foo", "Zm9v"), ("foob", "Zm9vYg"), ("foobar", "Zm9vYmFy"),
+        ] {
+            assert_eq!(encode(plain.as_bytes()), text);
+            assert_eq!(decode(text).unwrap(), plain.as_bytes());
+        }
+        assert_eq!(encode(&[0xfb, 0xff]), "-_8");
+        for bad in ["Z", "Zg==", "Zh", "Zm9", "+/8", "Zm9vY"] {
+            assert_eq!(decode(bad), None, "{bad}");
+        }
+    }
+}

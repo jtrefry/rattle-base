@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+
+//! Locks, threads, time, random bytes, and bytes as text, with no panics.
+//!
+//! A program that is proved never to panic cannot use the standard library's
+//! own `Mutex`, `thread::spawn`, `Instant::now` or `println!`. It can use what
+//! is here: locks ([`Mutex`] and [`Watched`]), threads ([`spawn`]), a clock
+//! ([`Moment`], [`unix_time`], [`pause`]), output ([`log`], [`print`]),
+//! [`random_bytes`], and [`hex`], [`base64`] and [`base64url`].
+
+#![dialect(Rust)]
+#![never_panics]
+
+pub mod base64;
+pub mod base64url;
+mod clock;
+pub mod hex;
+mod random;
+mod sixes;
+mod sync;
+#[cfg(test)]
+mod watched_tests;
+
+pub use clock::{pause, unix_time, Moment};
+pub use random::random_bytes;
+pub use sync::{log, print, spawn, Mutex, MutexGuard, Watched};
