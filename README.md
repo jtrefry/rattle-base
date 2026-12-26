@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-base: Locks, clocks, and random bytes. None of them can panic. The picture is of Canyonfire, an orange rattlesnake in a red canyon.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-framework-base: Locks, clocks, and random bytes. None of them can panic. The picture is of Canyonfire, an orange rattlesnake in a red canyon.">
 </p>
 
-<h1 align="center">rattle-base</h1>
+<h1 align="center">rattle-framework-base</h1>
 
 <p align="center">
   <b>Locks, threads, clocks and random bytes for <a href="https://github.com/anthropics/rattle">Rattle</a>, in versions that cannot panic.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jtrefry/rattle-base/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-base/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/jtrefry/rattle-framework-base/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-framework-base/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
   <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -23,7 +23,7 @@
 
 This library has the basic tools that every other library here needs: locks, threads, clocks, logging, random bytes, and encoding bytes as text. They work like the ones in Rattle's standard library, with one difference: none of them can panic.
 
-**Building an app?** Start with a framework: [rattle-web](https://github.com/jtrefry/rattle-web) for websites, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
+**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
 
 ## Why it is built this way
 
@@ -103,7 +103,7 @@ If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_fra
 bazel_dep(name = "rattle_framework_base")
 local_path_override(
     module_name = "rattle_framework_base",
-    path = "../rattle-base",
+    path = "../rattle-framework-base",
 )
 ```
 
