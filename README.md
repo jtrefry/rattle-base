@@ -77,7 +77,13 @@ If the system has no clock, which Linux does not do in practice, `Moment` measur
 
 ## Use it in your app
 
-Add this to `MODULE.bazel`, and `@rattle_base//:base` to the `deps` in `BUILD.bazel`:
+In an app that [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) started, this is all:
+
+```sh
+python3 libs/rattle-framework/scripts/app.py add base
+```
+
+In any other, add this to `MODULE.bazel`, and `@rattle_base//:base` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_base")
