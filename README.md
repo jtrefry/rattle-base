@@ -5,7 +5,7 @@
 <h1 align="center">rattle-base</h1>
 
 <p align="center">
-  <b>Locks, threads, time, and random bytes for <a href="https://github.com/anthropics/rattle">Rattle</a> that cannot panic.</b>
+  <b>Locks, threads, clocks and random bytes for <a href="https://github.com/anthropics/rattle">Rattle</a>, in versions that cannot panic.</b>
 </p>
 
 <p align="center">
