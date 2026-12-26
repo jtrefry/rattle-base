@@ -15,7 +15,10 @@ pub fn encode(bytes: &[u8]) -> String {
 
 /// The bytes that `text` stands for, in upper or lower case. `None` for an odd
 /// number of digits, or for any other character.
-pub fn decode(text: &str) -> Option<Vec<u8>> {
+#[total]
+pub fn decode(text: &str) -> Option<Vec<u8>>
+    ensures { result ≡ specs.decode text.now [] }
+{
     let mut out = Vec::with_capacity(text.len() / 2);
     for pair in text.as_bytes().chunks(2) {
         let [high, low] = pair else {
