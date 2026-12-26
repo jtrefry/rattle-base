@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "base",
+    const_eval = True,
+    # A test that fails has to panic. The library itself may not.
+    unproved_tests = [
+        "base64-tests",
+        "base64url-tests",
+        "clock-tests",
+        "hex-tests",
+        "random-tests",
+        "watched_tests",
+    ],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "base_test",
+    size = "small",
+    const_eval = True,
+    crate = ":base",
+    # Only the test modules above go unproved. `:base` is proved in full.
+    proved = False,
+)
+
+# The program in README.md.
+rattle_binary(
+    name = "token",
+    root = "examples/token.rt",
+    srcs = ["examples/token.rt"],
+    deps = [
+        ":base",
+        "@rattle//library/std",
+    ],
+)

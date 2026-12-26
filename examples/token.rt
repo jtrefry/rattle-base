@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::io;
+use std::sync::Arc;
+use std::time::Duration;
+
+use base::{base64url, log, pause, print, random_bytes, spawn, Watched};
+
+/// A name that nobody can guess.
+fn token() -> io::Result<String> {
+    Ok(base64url::encode(&random_bytes::<32>()?))
+}
+
+fn main() {
+    let made = Arc::new(Watched::new(Vec::new()));
+    let tokens = Arc::clone(&made);
+    spawn(move || loop {
+        match token() {
+            Ok(token) => tokens.change(|tokens| tokens.push(token)),
+            Err(_) => log("the system gave no random bytes"),
+        }
+        pause(Duration::from_millis(20));
+    });
+    // Sleeps until there are three, and wakes when the list changes.
+    let three = made.wait_for(|made| (made.len() >= 3).then(|| made.join("\n")));
+    print(&format!("{three}\n"));
+}

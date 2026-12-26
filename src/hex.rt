@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: MIT
+
+//! Bytes as hexadecimal digits.
+
+/// `bytes` as lowercase hex, two digits each.
+pub fn encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len().saturating_mul(2));
+    for byte in bytes {
+        for digit in [byte >> 4, byte & 15] {
+            out.push(char::from_digit(u32::from(digit), 16).unwrap_or('0'));
+        }
+    }
+    out
+}
+
+/// The bytes that `text` stands for, in upper or lower case. `None` for an odd
+/// number of digits, or for any other character.
+pub fn decode(text: &str) -> Option<Vec<u8>> {
+    let mut out = Vec::with_capacity(text.len() / 2);
+    for pair in text.as_bytes().chunks(2) {
+        let [high, low] = pair else {
+            return None;
+        };
+        let high = char::from(*high).to_digit(16)?;
+        let low = char::from(*low).to_digit(16)?;
+        out.push(((high << 4 | low) & 0xFF) as u8);
+    }
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_byte_comes_back() {
+        let all: Vec<u8> = (0..=255).collect();
+        let text = encode(&all);
+        assert!(text.starts_with("000102") && text.ends_with("fdfeff"));
+        assert_eq!(text.len(), 512);
+        assert_eq!(decode(&text).unwrap(), all);
+        assert_eq!(decode("fF0a").unwrap(), [255, 10]);
+    }
+
+    #[test]
+    fn anything_else_is_refused() {
+        for bad in ["f", "fff", "0x", "g0", "+1", " 1", "é"] {
+            assert_eq!(decode(bad), None, "{bad}");
+        }
+    }
+}

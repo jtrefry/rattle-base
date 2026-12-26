@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: MIT
+
+//! Standard base64, with `=` at the end (RFC 4648).
+
+use crate::sixes::Alphabet;
+
+const BASE64: Alphabet = Alphabet {
+    letters: b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+    padded: true,
+};
+
+/// `bytes` as base64.
+pub fn encode(bytes: &[u8]) -> String {
+    BASE64.encode(bytes)
+}
+
+/// The bytes that `text` stands for. `None` for anything that [`encode`]
+/// would not have written: missing or misplaced `=`, other characters, spaces,
+/// or bits left over that are not zero.
+pub fn decode(text: &str) -> Option<Vec<u8>> {
+    BASE64.decode(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_examples_of_rfc_4648() {
+        for (plain, text) in [
+            ("", ""), ("f", "Zg=="), ("fo", "Zm8="), ("foo", "Zm9v"), ("foob", "Zm9vYg=="), ("fooba", "Zm9vYmE="),
+            ("foobar", "Zm9vYmFy"),
+        ] {
+            assert_eq!(encode(plain.as_bytes()), text);
+            assert_eq!(decode(text).unwrap(), plain.as_bytes());
+        }
+        assert_eq!(encode(&[0xfb, 0xff]), "+/8=");
+    }
+
+    #[test]
+    fn every_byte_comes_back() {
+        let all: Vec<u8> = (0..=255).collect();
+        for skip in 0..3 {
+            assert_eq!(decode(&encode(&all[skip..])).unwrap(), &all[skip..]);
+        }
+    }
+
+    #[test]
+    fn each_value_has_one_spelling() {
+        for bad in [
+            "Zg", "Zg=", "Zg===", "Z===", "====", "=", "Zg==Zg==", "Zm8=Zm8=", "Zh==", "Zm9=", "-_8=", "Zm 8", "Zm9v\n",
+            "=Zm8", "Z=m8",
+        ] {
+            assert_eq!(decode(bad), None, "{bad}");
+        }
+    }
+}

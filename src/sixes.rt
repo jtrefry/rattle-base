@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+
+//! Bytes as text, six bits to a letter (RFC 4648). `base64` and `base64url`
+//! differ only in two letters and in the padding.
+
+pub(crate) struct Alphabet {
+    pub(crate) letters: &'static [u8; 64],
+    /// Whether `=` fills the last group up to four letters.
+    pub(crate) padded: bool,
+}
+
+impl Alphabet {
+    pub(crate) fn encode(&self, bytes: &[u8]) -> String {
+        let mut out = String::with_capacity(bytes.len().div_ceil(3).saturating_mul(4));
+        for group in bytes.chunks(3) {
+            let at = |index: usize| u32::from(group.get(index).copied().unwrap_or(0));
+            let bits = at(0) << 16 | at(1) << 8 | at(2);
+            for (index, six) in [bits >> 18, bits >> 12, bits >> 6, bits].into_iter().enumerate() {
+                if index <= group.len() {
+                    out.push(char::from(self.letters.get((six & 63) as usize).copied().unwrap_or(b'=')));
+                } else if self.padded {
+                    out.push('=');
+                }
+            }
+        }
+        out
+    }
+
+    /// Refuses anything that `encode` would not have written, so each value
+    /// has one spelling.
+    pub(crate) fn decode(&self, text: &str) -> Option<Vec<u8>> {
+        let mut letters = text;
+        if self.padded {
+            if text.len() % 4 != 0 {
+                return None;
+            }
+            letters = text.strip_suffix("==").or_else(|| text.strip_suffix('=')).unwrap_or(text);
+        }
+        let mut out = Vec::with_capacity(letters.len());
+        for group in letters.as_bytes().chunks(4) {
+            if group.len() == 1 {
+                return None;
+            }
+            let mut bits = 0u32;
+            for index in 0..4 {
+                let six = match group.get(index) {
+                    Some(byte) => self.letters.iter().position(|letter| letter == byte)?,
+                    None => 0,
+                };
+                bits = bits << 6 | u32::try_from(six).ok()?;
+            }
+            let whole = [(bits >> 16 & 255) as u8, (bits >> 8 & 255) as u8, (bits & 255) as u8];
+            let (kept, spare) = whole.split_at_checked(group.len().saturating_sub(1))?;
+            if spare.iter().any(|byte| *byte != 0) {
+                return None;
+            }
+            out.extend_from_slice(kept);
+        }
+        Some(out)
+    }
+}

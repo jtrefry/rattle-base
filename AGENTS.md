@@ -2,7 +2,9 @@
 
 - **Before you change anything, read the [framework goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md) and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).** If a change works against them, stop and raise it.
 - Follow the [rules for every library](https://github.com/jtrefry/rattle-framework/blob/main/AGENTS.md).
-- This library is planned. Its place in the order of work, and its design, are in [the plan](https://github.com/jtrefry/rattle-framework/blob/main/docs/plan.md).
-- Its one job: locks, threads, time, random bytes, log and base64, with no panics. Anything else belongs in another library.
+- Its one job: locks, threads, time, random bytes, log, and bytes as text, with no panics. Anything else belongs in another library.
 - It may be built on Rattle's standard library only, and nothing else.
-- When the first code lands, update `README.md`, and [the features](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md) in `rattle-framework`.
+- Every library is built on this one, so a change here reaches them all. Add only what several libraries need, and nothing that an app could do without.
+- `sync.rt` and `clock.rt` are in the Rattle dialect, because they call what the standard library offers only there. Keep everything else in the Rust dialect.
+- `README.md` shows `examples/token.rt`. CI fails if they differ.
+- A change is done when `bazel test //...` passes on Linux.
