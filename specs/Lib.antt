@@ -1,0 +1,18 @@
+-- SPDX-License-Identifier: MIT
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌
+from Rattle.core.specs.Text.Char use digit_value
+from native.Bool use ltb
+from std.Bool use cond, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- What `hex::decode` gives for `text`, after the bytes in `out`: one byte for
+-- every two hex digits, in upper or lower case, and nothing for any other text.
+abbrev pub decode : (text out : List ℕ) → Option (List ℕ)
+decode [] out = some out
+decode (_ ∷ []) _ = none
+decode (a ∷ b ∷ rest) out =
+    let high = digit_value a in
+    let low = digit_value b in
+    cond (ltb high 16 && ltb low 16) (decode rest (out ++ [ high * 16 + low ])) none

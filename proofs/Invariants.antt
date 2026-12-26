@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: MIT
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.base.crate.given use hex-decode-given
+from Rattle.base.specs use decode
+from native.List use length
+from std.List use []
+from std.Path use ◌≡◌
+
+-- In every round, decoding what is left gives what decoding all of it gives.
+abbrev pub hex-decode {𝓁} : hex-decode-given {𝓁, _}
+hex-decode = record {
+  loop-pair = λ now. (now.pair-iterator.size ≡ 2) ×
+      (decode now.pair-iterator.rest now.out ≡ decode now.args.text.now []);
+  loop-pair-measure = λ now. length now.pair-iterator.rest;
+}

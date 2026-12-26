@@ -1,0 +1,18 @@
+-- SPDX-License-Identifier: MIT
+
+from RattleGenerated.Prelude use ThisTarget
+mod Hex {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, bit_or, ◌%◌, ◌*◌, ◌+◌
+from Rattle.core.specs.Lemmas.Auto use with_elements
+use Rattle.base.crate.needs {𝓁} as needs
+from native.Bits use bit_and-two-pow-sub-one, mul-two-pow-bit_or
+from std.Path use ◌≡◌
+
+-- Joining two digits with `<<`, `|` and `&` gives the same byte as `high * 16 + low`.
+pub hex-decode-loop-pair-preserved : needs.hex-decode-loop-pair-preserved-goal
+hex-decode-loop-pair-preserved k =
+    let hi = k.in_ok-high.field-0 in
+    let lo = k.in_ok-low.field-0 in
+    let joined : bit_and (bit_or (hi * 16 % 4294967296) lo) 255 % 256 ≡ hi * 16 + lo =
+      grind (bit_and-two-pow-sub-one 8 (bit_or (hi * 16) lo), mul-two-pow-bit_or 4 hi lo grind) in
+    grind (with_elements, joined)
