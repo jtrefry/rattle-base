@@ -15,7 +15,7 @@ pub use std::sync::{Mutex, MutexGuard};
 
 ghost { from Rattle.std.specs.Concurrency.Thread use InEitherMode };
 
-/// Run `work` on a thread of its own, which nobody waits for.
+/// Run `work` on a new thread. There is no way to wait for it to finish.
 ///
 /// `work` must not panic either, and the caller's build checks that.
 #[partial]
@@ -44,14 +44,15 @@ impl<T> Watched<T> {
         Watched { value: Mutex::new(value), changed: Condvar::new() }
     }
 
-    /// The value, for a look. A change made here wakes nobody.
+    /// Read the value. Do not change it here, because the threads that wait for
+    /// it would not notice. Use [`Watched::change`] for that.
     #[partial]
     #[never_panics]
     pub fn lock(&self) -> MutexGuard<'_, T> {
         self.value.lock()
     }
 
-    /// Change the value, and wake whoever waits on it.
+    /// Change the value, and wake the threads that are waiting for it.
     #[partial]
     #[never_panics]
     pub fn change<R, F>(&self, act: F) -> R
