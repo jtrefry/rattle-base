@@ -2,10 +2,10 @@
 
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
-from Rattle.base.crate.given use hex-decode-given
-from Rattle.base.specs use decode
+from Rattle.base.crate.given use hex-decode-given, hex-encode-given
+from Rattle.base.specs use decode, encode
 from native.List use length
-from std.List use []
+from std.List use [], ◌++◌
 from std.Path use ◌≡◌
 
 -- In every round, decoding what is left gives what decoding all of it gives.
@@ -14,4 +14,10 @@ hex-decode = record {
   loop-pair = λ now. (now.pair-iterator.size ≡ 2) ×
       (decode now.pair-iterator.rest now.out ≡ decode now.args.text.now []);
   loop-pair-measure = λ now. length now.pair-iterator.rest;
+}
+
+-- What is written, and the digits of the bytes that are left, are always the same together.
+abbrev pub hex-encode {𝓁} : hex-encode-given {𝓁, _}
+hex-encode = record {
+  loop-byte = λ now. now.out ++ encode now.byte-iterator ≡ encode now.args.bytes.now;
 }
