@@ -89,15 +89,15 @@ It prints three names such as `IP5HABiOaZkciF85J6yacwoWpDY2YaFFbYH40DdD-o`. CI b
 
 ## Add it to your app
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+You can add this library with the framework script, or you can add it by hand. The Bazel module name is `rattle_framework_base`.
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), the script adds this library and any other libraries that it needs. Run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add base
 ```
 
-It also adds any other libraries that this one needs.
-
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_base//:base` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, clone this library next to the app and point Bazel at that folder. Add this to `MODULE.bazel`, and add `@rattle_framework_base//:base` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_base")
@@ -107,7 +107,7 @@ local_path_override(
 )
 ```
 
-For the shared registry and clone instructions, see [docs/start.md](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
+A hand-built app can also use the community registry. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for cloning a library and for using that registry.
 
 ## See it in a real game
 
