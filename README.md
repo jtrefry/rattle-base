@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
 ## The design
@@ -87,17 +87,21 @@ It prints three names such as `IP5HABiOaZkciF85J6yacwoWpDY2YaFFbYH40DdD-o`. CI b
 - `hex` writes lowercase letters and reads both cases.
 - If the system has no working clock, `Moment` measures zero and `unix_time` returns 1970. On Linux this does not happen in practice.
 
-## Add it to your app
+## How do I add this library to my app?
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+You can add this library with the framework script, or you can add it by hand. The Bazel module name is `rattle_framework_base`.
+
+### How do I add it with the script?
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), the script adds this library and any other libraries that it needs. Run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add base
 ```
 
-It also adds any other libraries that this one needs.
+### How do I add it by hand?
 
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_base//:base` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, clone this library next to the app and point Bazel at that folder. Add this to `MODULE.bazel`, and add `@rattle_framework_base//:base` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_base")
@@ -107,7 +111,7 @@ local_path_override(
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses.
+A hand-built app can also use the community registry. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for cloning a library and for using that registry.
 
 ## See it in a real game
 
