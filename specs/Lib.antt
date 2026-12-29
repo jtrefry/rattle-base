@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 
-from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌
-from Rattle.core.specs.Text.Char use digit_value
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Rattle.core.specs.Text.Char use digit_char, digit_value
 from native.Bool use ltb
 from std.Bool use cond, ◌&&◌
 from std.List use List, [], ◌++◌, ◌∷◌
@@ -16,3 +16,9 @@ decode (a ∷ b ∷ rest) out =
     let high = digit_value a in
     let low = digit_value b in
     cond (ltb high 16 && ltb low 16) (decode rest (out ++ [ high * 16 + low ])) none
+
+-- What `hex::encode` gives for `bytes`: two lowercase digits for each, the
+-- high one first.
+abbrev pub encode : (bytes : List ℕ) → List ℕ
+encode [] = []
+encode (byte ∷ rest) = digit_char (byte / 16) ∷ digit_char (byte % 16) ∷ encode rest

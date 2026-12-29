@@ -122,7 +122,7 @@ A hand-built app can also use the community registry. [Start an app](https://git
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this library.
-- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It also proves that `hex::decode` returns exactly the bytes that the text stands for, and `None` for any other text. For everything else, we use tests to check that the library does the right thing. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
+- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It also proves that `hex::encode` writes exactly the two digits of each byte, and that `hex::decode` returns exactly the bytes that the text stands for, and `None` for any other text. For everything else, we use tests to check that the library does the right thing. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
 - **Running out of memory** still stops the program.
 
 ## More

@@ -6,6 +6,7 @@ from Prim.Native.Nat use bit_and, bit_or, ◌%◌, ◌*◌, ◌+◌
 from Rattle.core.specs.Lemmas.Auto use with_elements
 use Rattle.base.crate.needs {𝓁} as needs
 from native.Bits use bit_and-two-pow-sub-one, mul-two-pow-bit_or
+from std.List use append-nil, append_assoc
 from std.Path use ◌≡◌
 
 -- Joining two digits with `<<`, `|` and `&` gives the same byte as `high * 16 + low`.
@@ -16,3 +17,10 @@ hex-decode-loop-pair-preserved k =
     let joined : bit_and (bit_or (hi * 16 % 4294967296) lo) 255 % 256 ≡ hi * 16 + lo =
       grind (bit_and-two-pow-sub-one 8 (bit_or (hi * 16) lo), mul-two-pow-bit_or 4 hi lo grind) in
     grind (with_elements, joined)
+
+-- Each digit is one byte of ASCII.
+pub hex-encode-loop-byte-preserved : needs.hex-encode-loop-byte-preserved-goal
+hex-encode-loop-byte-preserved k = grind (with_elements, append_assoc)
+
+pub hex-encode-returns : needs.hex-encode-returns-goal
+hex-encode-returns k = grind (with_elements, append-nil k.loop-byte.out)
