@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "rattle_framework_base"
+crate_name = "base"
+version = "0.4.0"
+edition = "2026"
+kind = "lib"
+description = "Formally verified Rattle framework base utilities: base64url, hex, clock, and random primitives (mirror of jtrefry/rattle-framework-base)."
+license = "MIT"
+repository = "https://github.com/jtrefry/rattle-framework-base"
+keywords = ["framework", "verified", "base", "hex", "base64url"]
+const_eval = true
+unproved_tests = ["base64-tests", "base64url-tests", "clock-tests", "hex-tests", "random-tests", "watched_tests"]
+
+[toolchain]
+rattle = "0.1.0"
+require_proved = true
+
+[dependencies]
