@@ -3,7 +3,7 @@
 [package]
 name = "rattle_framework_base"
 crate_name = "base"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2026"
 kind = "lib"
 description = "Formally verified Rattle framework base utilities: base64url, hex, clock, and random primitives (mirror of jtrefry/rattle-framework-base)."
