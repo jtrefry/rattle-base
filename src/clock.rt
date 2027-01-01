@@ -9,6 +9,8 @@
 
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
+ghost { from Rattle.core.specs.Numbers.Int.Duration use nanos };
+
 /// A moment on a clock that never goes back, for measuring how long something
 /// takes.
 #[derive(Clone, Copy, Drop)]
@@ -26,9 +28,15 @@ impl Moment {
     }
 
     /// The moment `wait` after this one.
-    #[partial]
-    #[never_panics]
-    pub fn after(self, wait: Duration) -> Moment {
+    #[total]
+    pub fn after(self, wait: Duration) -> Moment
+        ensures {
+            elim self.at [
+                | Some at ↦ specs.IsAfter at wait result.at
+                | None ↦ result ≡ self
+            ]
+        }
+    {
         match self.at {
             Some(at) => Moment { at: at.checked_add(wait) },
             None => self,
@@ -36,9 +44,10 @@ impl Moment {
     }
 
     /// How long after `earlier` this is, or zero if it is not.
-    #[partial]
-    #[never_panics]
-    pub fn since(self, earlier: Moment) -> Duration {
+    #[total]
+    pub fn since(self, earlier: Moment) -> Duration
+        ensures { nanos result ≡ specs.since self.at earlier.at }
+    {
         match (self.at, earlier.at) {
             (Some(at), Some(earlier)) => at.saturating_duration_since(earlier),
             _ => Duration::ZERO,

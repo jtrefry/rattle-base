@@ -3,6 +3,7 @@
 //! Bytes as hexadecimal digits.
 
 /// `bytes` as lowercase hex, two digits each.
+#[total]
 pub fn encode(bytes: &[u8]) -> String
     ensures { result ≡ specs.encode bytes.now }
 {

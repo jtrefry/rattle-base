@@ -1,61 +1,170 @@
 // SPDX-License-Identifier: MIT
 
 //! Bytes as text, six bits to a letter (RFC 4648). `base64` and `base64url`
-//! differ only in two letters and in the padding.
+//! differ only in two letters and in the padding, so each function here takes
+//! `url`, which is `true` for `base64url`.
 
-pub(crate) struct Alphabet {
-    pub(crate) letters: &'static [u8; 64],
-    /// Whether `=` fills the last group up to four letters.
-    pub(crate) padded: bool,
+ghost { from native.List use take };
+
+/// The letter for a number below 64.
+#[total]
+fn letter(url: bool, six: u8) -> char
+    ensures ascii { result < 128 }
+    ensures value { result ≡ specs.letter url six }
+{
+    char::from(match six {
+        0..=25 => b'A' + six,
+        26..=51 => b'a' + (six - 26),
+        52..=61 => b'0' + (six - 52),
+        62 => {
+            if url { b'-' } else { b'+' }
+        }
+        _ => {
+            if url { b'_' } else { b'/' }
+        }
+    })
 }
 
-impl Alphabet {
-    pub(crate) fn encode(&self, bytes: &[u8]) -> String {
-        let mut out = String::with_capacity(bytes.len().div_ceil(3).saturating_mul(4));
-        for group in bytes.chunks(3) {
-            let at = |index: usize| u32::from(group.get(index).copied().unwrap_or(0));
-            let bits = at(0) << 16 | at(1) << 8 | at(2);
-            for (index, six) in [bits >> 18, bits >> 12, bits >> 6, bits].into_iter().enumerate() {
-                if index <= group.len() {
-                    out.push(char::from(self.letters.get((six & 63) as usize).copied().unwrap_or(b'=')));
-                } else if self.padded {
-                    out.push('=');
-                }
+/// The number that a letter stands for.
+#[total]
+fn six(url: bool, letter: u8) -> Option<u8>
+    ensures small { elim result [ Some n ↦ n < 64 | None ↦ ⊤ ] }
+    ensures value { result ≡ specs.six url letter }
+{
+    match letter {
+        b'A'..=b'Z' => Some(letter - b'A'),
+        b'a'..=b'z' => Some(letter - b'a' + 26),
+        b'0'..=b'9' => Some(letter - b'0' + 52),
+        _ => {
+            if letter == (if url { b'-' } else { b'+' }) {
+                Some(62)
+            } else if letter == (if url { b'_' } else { b'/' }) {
+                Some(63)
+            } else {
+                None
             }
         }
-        out
     }
+}
 
-    /// Refuses anything that `encode` would not have written, so each value
-    /// has one spelling.
-    pub(crate) fn decode(&self, text: &str) -> Option<Vec<u8>> {
-        let mut letters = text;
-        if self.padded {
-            if text.len() % 4 != 0 {
-                return None;
-            }
-            letters = text.strip_suffix("==").or_else(|| text.strip_suffix('=')).unwrap_or(text);
+/// Write one group of three bytes, or the one or two bytes at the end.
+#[total]
+fn encode_group(url: bool, group: &[u8], out: &mut String)
+    requires { length group.now ≤ 3 }
+    ensures { out.new ≡ out.old ++ specs.encode_sixes url group.now }
+{
+    match group {
+        [a, b, c] => {
+            out.push(letter(url, a / 4));
+            out.push(letter(url, a % 4 * 16 + b / 16));
+            out.push(letter(url, b % 16 * 4 + c / 64));
+            out.push(letter(url, c % 64));
+            return;
         }
-        let mut out = Vec::with_capacity(letters.len());
-        for group in letters.as_bytes().chunks(4) {
-            if group.len() == 1 {
-                return None;
+        [a, b] => {
+            out.push(letter(url, a / 4));
+            out.push(letter(url, a % 4 * 16 + b / 16));
+            out.push(letter(url, b % 16 * 4));
+            if !url {
+                out.push('=');
             }
-            let mut bits = 0u32;
-            for index in 0..4 {
-                let six = match group.get(index) {
-                    Some(byte) => self.letters.iter().position(|letter| letter == byte)?,
-                    None => 0,
-                };
-                bits = bits << 6 | u32::try_from(six).ok()?;
-            }
-            let whole = [(bits >> 16 & 255) as u8, (bits >> 8 & 255) as u8, (bits & 255) as u8];
-            let (kept, spare) = whole.split_at_checked(group.len().saturating_sub(1))?;
-            if spare.iter().any(|byte| *byte != 0) {
-                return None;
-            }
-            out.extend_from_slice(kept);
+            return;
         }
-        Some(out)
+        [a] => {
+            out.push(letter(url, a / 4));
+            out.push(letter(url, a % 4 * 16));
+            if !url {
+                out.push_str("==");
+            }
+            return;
+        }
+        _ => {}
     }
+}
+
+/// Add the bytes of one group of four letters, or of the two or three letters
+/// at the end. `None` if they stand for nothing.
+#[total]
+fn decode_group(url: bool, group: &[u8], out: &mut Vec<u8>) -> Option<()>
+    requires { length group.now ≤ 4 × group.now ≢ [] }
+    ensures {
+        elim result [
+            | Some _ ↦ specs.decode_letters url group.now out.old ≡ Some out.new
+            | None ↦ specs.decode_letters url group.now out.old ≡ None
+        ]
+    }
+{
+    match group {
+        [a, b, c, d] => {
+            let (a, b) = (six(url, *a)?, six(url, *b)?);
+            let (c, d) = (six(url, *c)?, six(url, *d)?);
+            out.push(a * 4 + b / 16);
+            out.push(b % 16 * 16 + c / 4);
+            out.push(c % 4 * 64 + d);
+            return Some(());
+        }
+        [a, b, c] => {
+            let (a, b, c) = (six(url, *a)?, six(url, *b)?, six(url, *c)?);
+            if c % 4 != 0 {
+                return None;
+            }
+            out.push(a * 4 + b / 16);
+            out.push(b % 16 * 16 + c / 4);
+            return Some(());
+        }
+        [a, b] => {
+            let (a, b) = (six(url, *a)?, six(url, *b)?);
+            if b % 16 != 0 {
+                return None;
+            }
+            out.push(a * 4 + b / 16);
+            return Some(());
+        }
+        _ => return None,
+    }
+}
+
+#[total]
+pub(crate) fn encode(url: bool, bytes: &[u8]) -> String
+    ensures { result ≡ specs.encode_sixes url bytes.now }
+{
+    let mut out = String::with_capacity(bytes.len().div_ceil(3).saturating_mul(4));
+    for group in bytes.chunks(3) {
+        encode_group(url, group, &mut out);
+    }
+    out
+}
+
+/// Refuses anything that `encode` would not have written, so each value has
+/// one spelling.
+#[total]
+pub(crate) fn decode(url: bool, text: &str) -> Option<Vec<u8>>
+    ensures { result ≡ specs.decode_sixes url text.now }
+{
+    let mut letters = text.as_bytes();
+    if !url {
+        if letters.len() % 4 != 0 {
+            return None;
+        }
+        letters = without_padding(letters);
+    }
+    let mut out = Vec::with_capacity(letters.len());
+    for group in letters.chunks(4) {
+        decode_group(url, group, &mut out)?;
+    }
+    Some(out)
+}
+
+/// `text` without the one or two `=` at its end.
+#[total]
+fn without_padding(text: &[u8]) -> &[u8]
+    ensures { result.now ≡ take (specs.unpadded text.now) text.now }
+{
+    let count = text.len();
+    let last = text.get(count.saturating_sub(1)).copied().unwrap_or(0);
+    let before = text.get(count.saturating_sub(2)).copied().unwrap_or(0);
+    if last != b'=' {
+        return text;
+    }
+    text.get(..count.saturating_sub(if before == b'=' { 2 } else { 1 })).unwrap_or(text)
 }

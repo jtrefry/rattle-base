@@ -1,0 +1,64 @@
+-- SPDX-License-Identifier: MIT
+
+from RattleGenerated.Prelude use ThisTarget
+mod Base64 {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattle.base.crate.proofs.Sixes use decode_first, encode_first, is_four, is_none, is_one, is_three, is_two
+from Rattle.base.specs use letter, six
+from Rattle.core.specs.Lemmas.Auto use with_elements
+use Rattle.base.crate.needs {𝓁} as needs
+from Prim.Native.Nat use ◌-◌
+from native.List use get_elem?-eq-get_or, length, take_of_length-le
+from std.List use append-nil, append_assoc
+from std.Path use ◌≡◌
+
+pub sixes-encode-loop-group-preserved : needs.sixes-encode-loop-group-preserved-goal
+sixes-encode-loop-group-preserved k =
+    grind (encode_first k.args.url k.loop-group.group-iterator.rest, append_assoc)
+
+pub sixes-encode-returns : needs.sixes-encode-returns-goal
+sixes-encode-returns k = grind (append-nil k.loop-group.out)
+
+pub sixes-without_padding-returns-then-last-ne61 : needs.sixes-without_padding-returns-then-last-ne61-goal
+sixes-without_padding-returns-then-last-ne61 k =
+    let text = k.args.text.now in
+    let all = take_of_length-le text {i = length text} omega in
+    let last = get_elem?-eq-get_or text 0 {n = length text - 1} in
+    grind (with_elements, all, last)
+
+pub sixes-letter-returns : needs.sixes-letter-returns-goal
+unfolding letter
+sixes-letter-returns k = grind_qf
+
+pub sixes-encode_group-returns-then-len-eq3 : needs.sixes-encode_group-returns-then-len-eq3-goal
+sixes-encode_group-returns-then-len-eq3 k =
+    let shape = is_three k.args.group.now k.if-len-eq3.is k.element-group.is k.element-group-2.is k.element-group-3.is in
+    grind (shape, append_assoc, with_elements)
+
+pub sixes-encode_group-returns-then-len-eq2 : needs.sixes-encode_group-returns-then-len-eq2-goal
+sixes-encode_group-returns-then-len-eq2 k =
+    let shape = is_two k.args.group.now k.if-len-eq2.is k.element-group.is k.element-group-2.is in
+    grind (shape, append_assoc, with_elements)
+
+pub sixes-encode_group-returns-then-len-eq1 : needs.sixes-encode_group-returns-then-len-eq1-goal
+sixes-encode_group-returns-then-len-eq1 k =
+    let shape = is_one k.args.group.now k.if-len-eq1.is k.element-group.is in
+    grind (shape, append_assoc, with_elements)
+
+pub sixes-encode_group-returns : needs.sixes-encode_group-returns-goal
+sixes-encode_group-returns k =
+    let shape = is_none k.args.group.now omega in
+    grind (shape, append-nil)
+
+pub sixes-six-returns : needs.sixes-six-returns-goal
+unfolding six
+sixes-six-returns k = grind_qf
+
+pub sixes-decode_group-returns-then-len-eq4 : needs.sixes-decode_group-returns-then-len-eq4-goal
+sixes-decode_group-returns-then-len-eq4 k =
+    let shape = is_four k.args.group.now k.if-len-eq4.is k.element-group.is k.element-group-2.is k.element-group-3.is k.element-group-4.is in
+    grind (shape, append_assoc, with_elements)
+
+pub sixes-decode_group-returns-then-len-eq3 : needs.sixes-decode_group-returns-then-len-eq3-goal
+sixes-decode_group-returns-then-len-eq3 k =
+    let shape = is_three k.args.group.now k.if-len-eq3.is k.element-group.is k.element-group-2.is k.element-group-3.is in
+    grind (shape, append_assoc, with_elements)

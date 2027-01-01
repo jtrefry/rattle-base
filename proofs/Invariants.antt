@@ -2,9 +2,12 @@
 
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
-from Rattle.base.crate.given use hex-decode-given, hex-encode-given
-from Rattle.base.specs use decode, encode
+from Rattle.base.crate.given use
+    hex-decode-given, hex-encode-given, sixes-decode-given, sixes-encode-given,
+    sync-impl-Watched-T-wait_for-given
+from Rattle.base.specs use decode, decode_letters, decode_sixes, encode, encode_sixes
 from native.List use length
+from std.Bool use false
 from std.List use [], ◌++◌
 from std.Path use ◌≡◌
 
@@ -21,3 +24,24 @@ abbrev pub hex-encode {𝓁} : hex-encode-given {𝓁, _}
 hex-encode = record {
   loop-byte = λ now. now.out ++ encode now.byte-iterator ≡ encode now.args.bytes.now;
 }
+
+-- The same for base64.
+abbrev pub sixes-encode {𝓁} : sixes-encode-given {𝓁, _}
+sixes-encode = record {
+  loop-group = λ now.
+      (now.group-iterator.size ≡ 3)
+      × (now.out ++ encode_sixes now.args.url now.group-iterator.rest
+        ≡ encode_sixes now.args.url now.args.bytes.now);
+}
+
+abbrev pub sixes-decode {𝓁} : sixes-decode-given {𝓁, _}
+sixes-decode = record {
+  loop-group = λ now.
+      (now.group-iterator.size ≡ 4)
+      × (decode_letters now.args.url now.group-iterator.rest now.out
+        ≡ decode_sixes now.args.url now.args.text.now);
+}
+
+-- The lock that is held in each round can be given up while this thread waits.
+abbrev pub sync-impl-Watched-T-wait_for {𝓁} : (g : _) → sync-impl-Watched-T-wait_for-given {𝓁, _} g
+sync-impl-Watched-T-wait_for _ = record { loop-take = λ now. now.value.debt.is_owed ≡ false; }

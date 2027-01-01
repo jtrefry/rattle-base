@@ -1,0 +1,70 @@
+-- SPDX-License-Identifier: MIT
+
+-- A text can be read and written one group at a time.
+from Prim.Native.Nat use ℕ, suc, zero
+from Rattle.base.specs use decode_letters, encode_sixes, six, then_six
+from native.List use drop, get_elem?, length, take
+from std.Bool use Bool
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+pub encode_first : (url : Bool) (bytes : List ℕ)
+    → encode_sixes url bytes
+      ≡ encode_sixes url (take 3 bytes) ++ encode_sixes url (drop 3 bytes)
+encode_first _ [] = refl
+encode_first _ (_ ∷ []) = grind
+encode_first _ (_ ∷ _ ∷ []) = grind
+encode_first _ (_ ∷ _ ∷ _ ∷ rest) = grind
+
+abbrev pub then_letters : (url : Bool) (rest : List ℕ) → Option (List ℕ) → Option (List ℕ)
+then_letters _ _ none = none
+then_letters url rest (some out) = decode_letters url rest out
+
+pub decode_first : (url : Bool) (text out : List ℕ)
+    → decode_letters url text out
+      ≡ then_letters url (drop 4 text) (decode_letters url (take 4 text) out)
+decode_first _ [] _ = refl
+decode_first _ (_ ∷ []) _ = refl
+decode_first _ (_ ∷ _ ∷ []) _ = grind
+decode_first _ (_ ∷ _ ∷ _ ∷ []) _ = grind
+decode_first _ (_ ∷ _ ∷ _ ∷ _ ∷ rest) _ = grind
+
+-- A list of a known length is the list of its elements.
+pub is_none : (it : List ℕ) → length it ≡ 0 → it ≡ []
+is_none [] _ = refl
+is_none (_ ∷ _) long = absurd (grind only long)
+
+pub is_one : (it : List ℕ) {a : ℕ} → length it ≡ 1
+    → get_elem? it 0 ≡ some a
+    → it ≡ [ a ]
+is_one [] long _ = absurd (grind only long)
+is_one (_ ∷ []) _ first = cc only first
+is_one (_ ∷ _ ∷ _) long _ = absurd (grind only long)
+
+pub is_two : (it : List ℕ) {a b : ℕ} → length it ≡ 2
+    → get_elem? it 0 ≡ some a → get_elem? it 1 ≡ some b
+    → it ≡ [ a, b ]
+is_two [] long _ _ = absurd (grind only long)
+is_two (_ ∷ []) long _ _ = absurd (grind only long)
+is_two (_ ∷ _ ∷ []) _ first second = cc only (first, second)
+is_two (_ ∷ _ ∷ _ ∷ _) long _ _ = absurd (grind only long)
+
+pub is_three : (it : List ℕ) {a b c : ℕ} → length it ≡ 3
+    → get_elem? it 0 ≡ some a → get_elem? it 1 ≡ some b → get_elem? it 2 ≡ some c
+    → it ≡ [ a, b, c ]
+is_three [] long _ _ _ = absurd (grind only long)
+is_three (_ ∷ []) long _ _ _ = absurd (grind only long)
+is_three (_ ∷ _ ∷ []) long _ _ _ = absurd (grind only long)
+is_three (_ ∷ _ ∷ _ ∷ []) _ first second third = cc only (first, second, third)
+is_three (_ ∷ _ ∷ _ ∷ _ ∷ _) long _ _ _ = absurd (grind only long)
+
+pub is_four : (it : List ℕ) {a b c d : ℕ} → length it ≡ 4
+    → get_elem? it 0 ≡ some a → get_elem? it 1 ≡ some b → get_elem? it 2 ≡ some c → get_elem? it 3 ≡ some d
+    → it ≡ [ a, b, c, d ]
+is_four [] long _ _ _ _ = absurd (grind only long)
+is_four (_ ∷ []) long _ _ _ _ = absurd (grind only long)
+is_four (_ ∷ _ ∷ []) long _ _ _ _ = absurd (grind only long)
+is_four (_ ∷ _ ∷ _ ∷ []) long _ _ _ _ = absurd (grind only long)
+is_four (_ ∷ _ ∷ _ ∷ _ ∷ []) _ first second third fourth = cc only (first, second, third, fourth)
+is_four (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) long _ _ _ _ = absurd (grind only long)
