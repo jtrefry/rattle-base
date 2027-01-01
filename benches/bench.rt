@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use base::{base64, base64url, hex};
+
+const ROUNDS: u32 = 7;
+const SIZE: usize = 4096;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+fn main() {
+    let plain: Vec<u8> = (0..SIZE).map(|at| (at % 251) as u8).collect();
+    let (digits, letters, url) = (hex::encode(&plain), base64::encode(&plain), base64url::encode(&plain));
+    measure("hex::encode", 5_000, SIZE, || {
+        black_box(hex::encode(black_box(&plain)));
+    });
+    measure("hex::decode", 5_000, SIZE, || {
+        black_box(hex::decode(black_box(&digits)));
+    });
+    measure("base64::encode", 5_000, SIZE, || {
+        black_box(base64::encode(black_box(&plain)));
+    });
+    measure("base64::decode", 5_000, SIZE, || {
+        black_box(base64::decode(black_box(&letters)));
+    });
+    measure("base64url::encode", 5_000, SIZE, || {
+        black_box(base64url::encode(black_box(&plain)));
+    });
+    measure("base64url::decode", 5_000, SIZE, || {
+        black_box(base64url::decode(black_box(&url)));
+    });
+}

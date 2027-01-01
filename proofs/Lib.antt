@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: MIT
 
+pub mod Base64
 pub mod Hex
+pub mod Sixes
+pub mod Sync
 
 -- What the compiler may use to prove that nothing here panics.
 from Rattle.core.specs.Lemmas.Auto use auto, with_elements, with_lists

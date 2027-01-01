@@ -2,23 +2,24 @@
 
 //! Base64 that is safe in a link and in a cookie, with no `=` (RFC 4648).
 
-use crate::sixes::Alphabet;
-
-const BASE64URL: Alphabet = Alphabet {
-    letters: b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
-    padded: false,
-};
+use crate::sixes;
 
 /// `bytes` as base64url.
-pub fn encode(bytes: &[u8]) -> String {
-    BASE64URL.encode(bytes)
+#[total]
+pub fn encode(bytes: &[u8]) -> String
+    ensures { result ≡ specs.base64url bytes.now }
+{
+    sixes::encode(true, bytes)
 }
 
 /// The bytes that `text` stands for. `None` for anything that [`encode`]
 /// would not have written: `=`, other characters, or bits left over that are
 /// not zero.
-pub fn decode(text: &str) -> Option<Vec<u8>> {
-    BASE64URL.decode(text)
+#[total]
+pub fn decode(text: &str) -> Option<Vec<u8>>
+    ensures { result ≡ specs.from_base64url text.now }
+{
+    sixes::decode(true, text)
 }
 
 #[cfg(test)]

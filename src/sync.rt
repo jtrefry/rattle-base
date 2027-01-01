@@ -58,6 +58,7 @@ impl<T> Watched<T> {
     pub fn change<R, F>(&self, act: F) -> R
     where
         F: FnOnce(&mut T) -> R + Unconditional,
+        ensures { (value : _) × F-FnOnce.post act value result }
     {
         let mut value = self.value.lock();
         let out = act(&mut *value);
@@ -74,17 +75,14 @@ impl<T> Watched<T> {
     where
         F: FnMut(&mut T) -> Option<R> + Unconditional + Drop,
         R: Drop,
+        ensures { (before : _) × (after : _) × (value : _) × F-FnMut.post before value (Some result) after }
     {
+        let mut value = self.value.lock();
         loop {
-            let mut taken = None;
-            let value = self.changed.wait_while(self.value.lock(), |value| {
-                taken = take(value);
-                taken.is_none()
-            });
-            drop(value);
-            if let Some(out) = taken {
+            if let Some(out) = take(&mut *value) {
                 return out;
             }
+            value = self.changed.wait(value);
         }
     }
 }

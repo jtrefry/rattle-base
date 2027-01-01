@@ -2,23 +2,24 @@
 
 //! Standard base64, with `=` at the end (RFC 4648).
 
-use crate::sixes::Alphabet;
-
-const BASE64: Alphabet = Alphabet {
-    letters: b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
-    padded: true,
-};
+use crate::sixes;
 
 /// `bytes` as base64.
-pub fn encode(bytes: &[u8]) -> String {
-    BASE64.encode(bytes)
+#[total]
+pub fn encode(bytes: &[u8]) -> String
+    ensures { result ≡ specs.base64 bytes.now }
+{
+    sixes::encode(false, bytes)
 }
 
 /// The bytes that `text` stands for. `None` for anything that [`encode`]
 /// would not have written: missing or misplaced `=`, other characters, spaces,
 /// or bits left over that are not zero.
-pub fn decode(text: &str) -> Option<Vec<u8>> {
-    BASE64.decode(text)
+#[total]
+pub fn decode(text: &str) -> Option<Vec<u8>>
+    ensures { result ≡ specs.from_base64 text.now }
+{
+    sixes::decode(false, text)
 }
 
 #[cfg(test)]
